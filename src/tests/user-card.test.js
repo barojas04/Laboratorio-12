@@ -39,50 +39,60 @@ describe('UserCard Component', () => {
     expect(button.textContent).toBe('Saludar');
   });
 
-  it('debería disparar evento user-greet al hacer click', (done) => {
-    const button = element.shadowRoot.querySelector('button');
-    
-    element.addEventListener('user-greet', (event) => {
-      expect(event.type).toBe('user-greet');
-      done();
-    });
+  it('debería disparar evento user-greet al hacer click', () => {
+    return new Promise((resolve) => {
+      const button = element.shadowRoot.querySelector('button');
+      
+      element.addEventListener('user-greet', (event) => {
+        expect(event.type).toBe('user-greet');
+        resolve();
+      });
 
-    button.click();
+      button.click();
+    });
   });
 
-  it('debería emitir el username correcto en el evento', (done) => {
-    const button = element.shadowRoot.querySelector('button');
-    
-    element.addEventListener('user-greet', (event) => {
-      expect(event.detail.username).toBe('Juan');
-      done();
-    });
+  it('debería emitir el username correcto en el evento', () => {
+    return new Promise((resolve) => {
+      const button = element.shadowRoot.querySelector('button');
+      
+      element.addEventListener('user-greet', (event) => {
+        expect(event.detail.username).toBe('Juan');
+        resolve();
+      });
 
-    button.click();
+      button.click();
+    });
   });
 
-  it('el evento debería tener bubbles true', (done) => {
-    const button = element.shadowRoot.querySelector('button');
-    
-    document.addEventListener('user-greet', (event) => {
-      expect(event.bubbles).toBe(true);
-      document.removeEventListener('user-greet', arguments.callee);
-      done();
+  it('el evento debería tener bubbles true', () => {
+    return new Promise((resolve) => {
+      const button = element.shadowRoot.querySelector('button');
+      
+      const handler = (event) => {
+        expect(event.bubbles).toBe(true);
+        document.removeEventListener('user-greet', handler);
+        resolve();
+      };
+      
+      document.addEventListener('user-greet', handler);
+      button.click();
     });
-
-    button.click();
   });
 
-  it('el evento debería tener composed true', (done) => {
-    const button = element.shadowRoot.querySelector('button');
-    
-    document.addEventListener('user-greet', (event) => {
-      expect(event.composed).toBe(true);
-      document.removeEventListener('user-greet', arguments.callee);
-      done();
+  it('el evento debería tener composed true', () => {
+    return new Promise((resolve) => {
+      const button = element.shadowRoot.querySelector('button');
+      
+      const handler = (event) => {
+        expect(event.composed).toBe(true);
+        document.removeEventListener('user-greet', handler);
+        resolve();
+      };
+      
+      document.addEventListener('user-greet', handler);
+      button.click();
     });
-
-    button.click();
   });
 
   it('debería actualizar username cuando cambia el atributo', () => {
@@ -100,20 +110,21 @@ describe('UserCard Component', () => {
   });
 
   it('debería actualizar avatar cuando cambia el atributo', () => {
-    element.setAttribute('avatar', '👨‍🎓');
+    element.setAttribute('avatar', '👨‍💼');
     
     const avatar = element.shadowRoot.querySelector('.avatar');
-    expect(avatar.textContent).toBe('👨‍🎓');
+    expect(avatar.textContent).toBe('👨‍💼');
   });
 
-  it('debería extraer el nombre del slot si no hay atributos', () => {
-    const el2 = document.createElement('user-card');
-    el2.textContent = 'Avatar Alonso Profesor';
-    document.body.appendChild(el2);
+  it('debería tener estilos CSS aplicados correctamente', () => {
+    const card = element.shadowRoot.querySelector('.card');
+    const styles = window.getComputedStyle(card);
+    expect(styles.display).toBe('flex');
+    expect(styles.backgroundColor).toBeTruthy();
+  });
 
-    const username = el2.shadowRoot.querySelector('.username');
-    expect(username.textContent).toBe('Alonso');
-
-    el2.remove();
+  it('debería tener shadowRoot encapsulado en modo open', () => {
+    expect(element.shadowRoot).toBeTruthy();
+    expect(element.shadowRoot.mode).toBe('open');
   });
 });

@@ -1,3 +1,5 @@
+/* Este archivo es heredado. Los estilos principales están en src/styles/global.css */
+
 :root {
   margin: 0;
   font-family: Inter, system-ui, sans-serif;
@@ -7,24 +9,4 @@
 
 body {
   margin: 0;
-}
-
-user-dashboard::part(container) {
-  background: #d32f2f;
-  color: white;
-  padding: 2rem;
-  border-radius: 1rem;
-  display: grid;
-  gap: 1rem;
-  max-width: 480px;
-  margin: 2rem auto;
-  box-shadow: 0 16px 28px rgba(0, 0, 0, 0.18);
-}
-
-warning-badge::part(badge) {
-  width: 100%;
-}
-
-weather-time::part(container) {
-  width: 100%;
 }

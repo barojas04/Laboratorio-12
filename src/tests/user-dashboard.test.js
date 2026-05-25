@@ -30,66 +30,76 @@ describe('UserDashboard Component', () => {
     document.body.appendChild(element);
   });
 
-  it('debería capturar el evento user-greet del hijo', (done) => {
-    const button = userCard.shadowRoot.querySelector('button');
-    
-    element.addEventListener('user-greet', (event) => {
-      expect(event.type).toBe('user-greet');
-      done();
-    });
+  it('debería capturar el evento user-greet del hijo', () => {
+    return new Promise((resolve) => {
+      const button = userCard.shadowRoot.querySelector('button');
+      
+      element.addEventListener('user-greet', (event) => {
+        expect(event.type).toBe('user-greet');
+        resolve();
+      });
 
-    button.click();
-  });
-
-  it('debería escuchar correctamente eventos de componentes hijos', (done) => {
-    const button = userCard.shadowRoot.querySelector('button');
-    
-    element.addEventListener('user-greet', () => {
-      done();
-    });
-
-    button.click();
-  });
-
-  it('debería actualizar el warning-badge cuando se dispara user-greet', (done) => {
-    const button = userCard.shadowRoot.querySelector('button');
-    
-    setTimeout(() => {
       button.click();
+    });
+  });
+
+  it('debería escuchar correctamente eventos de componentes hijos', () => {
+    return new Promise((resolve) => {
+      const button = userCard.shadowRoot.querySelector('button');
+      
+      element.addEventListener('user-greet', () => {
+        resolve();
+      });
+
+      button.click();
+    });
+  });
+
+  it('debería actualizar el warning-badge cuando se dispara user-greet', () => {
+    return new Promise((resolve) => {
+      const button = userCard.shadowRoot.querySelector('button');
       
       setTimeout(() => {
-        expect(warningBadge.hasAttribute('pulsing')).toBe(false);
-        done();
-      }, 50);
-    }, 0);
-  });
-
-  it('debería remover el atributo pulsing del warning-badge', (done) => {
-    expect(warningBadge.hasAttribute('pulsing')).toBe(true);
-    
-    const button = userCard.shadowRoot.querySelector('button');
-    
-    element.addEventListener('user-greet', () => {
-      expect(warningBadge.hasAttribute('pulsing')).toBe(false);
-      done();
-    });
-
-    button.click();
-  });
-
-  it('debería cambiar el texto del warning-badge dinámicamente', (done) => {
-    const button = userCard.shadowRoot.querySelector('button');
-    const originalText = warningBadge.textContent;
-    
-    element.addEventListener('user-greet', () => {
-      setTimeout(() => {
-        expect(warningBadge.textContent).not.toBe(originalText);
-        expect(warningBadge.textContent).toContain('Alonso');
-        done();
+        button.click();
+        
+        setTimeout(() => {
+          expect(warningBadge.hasAttribute('pulsing')).toBe(false);
+          resolve();
+        }, 50);
       }, 0);
     });
+  });
 
-    button.click();
+  it('debería remover el atributo pulsing del warning-badge', () => {
+    return new Promise((resolve) => {
+      expect(warningBadge.hasAttribute('pulsing')).toBe(true);
+      
+      const button = userCard.shadowRoot.querySelector('button');
+      
+      element.addEventListener('user-greet', () => {
+        expect(warningBadge.hasAttribute('pulsing')).toBe(false);
+        resolve();
+      });
+
+      button.click();
+    });
+  });
+
+  it('debería cambiar el texto del warning-badge dinámicamente', () => {
+    return new Promise((resolve) => {
+      const button = userCard.shadowRoot.querySelector('button');
+      const originalText = warningBadge.textContent;
+      
+      element.addEventListener('user-greet', () => {
+        setTimeout(() => {
+          expect(warningBadge.textContent).not.toBe(originalText);
+          expect(warningBadge.textContent).toContain('Alonso');
+          resolve();
+        }, 0);
+      });
+
+      button.click();
+    });
   });
 
   it('debería tener shadowRoot en modo open', () => {
@@ -102,9 +112,24 @@ describe('UserDashboard Component', () => {
     expect(container.getAttribute('part')).toBe('container');
   });
 
-  it('debería renderizar el slot para contenido hijo', () => {
+  it('debería renderizar los children dentro del slot', () => {
     const slot = element.shadowRoot.querySelector('slot');
     expect(slot).toBeTruthy();
+  });
+
+  it('debería validar que el evento burbuja correctamente desde el hijo', () => {
+    return new Promise((resolve) => {
+      const button = userCard.shadowRoot.querySelector('button');
+
+      const handler = (event) => {
+        expect(event.bubbles).toBe(true);
+        document.removeEventListener('user-greet', handler);
+        resolve();
+      };
+
+      document.addEventListener('user-greet', handler);
+      button.click();
+    });
   });
 
   it('debería tener estilos CSS aplicados', () => {
@@ -124,8 +149,12 @@ describe('UserDashboard Component', () => {
     
     element.addEventListener('user-greet', handler);
     element.remove();
-    
-    document.body.appendChild(element);
     button.click();
+    expect(eventFired).toBe(false);
+  });
+
+  it('debería estar encapsulado con shadowRoot', () => {
+    expect(element.shadowRoot).toBeTruthy();
+    expect(element.shadowRoot.mode).toBe('open');
   });
 });
