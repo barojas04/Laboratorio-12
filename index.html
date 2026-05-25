@@ -1,0 +1,24 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laboratorio Web Components con Vite</title>
+</head>
+<body>
+  <div id="app">
+    <user-dashboard>
+      <user-card username="Alonso" role="Profesor" avatar="👨‍🏫">
+        Avatar Alonso Profesor
+      </user-card>
+      <weather-time city="Liberia" temperature="31 °C" condition="Sunny">
+        Liberia 31 °C Sunny
+      </weather-time>
+      <warning-badge pulsing>Sesión por expirar</warning-badge>
+    </user-dashboard>
+  </div>
+
+  <script type="module" src="/src/app.js"></script>
+</body>
+</html>
